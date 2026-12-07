@@ -9,14 +9,19 @@ describe("GiftStep", () => {
 
     expect(wrapper.text()).toContain("Étape facultative");
     expect(wrapper.get("h1").text()).toBe("Votre cadeau");
-    expect(wrapper.text()).toContain("Jusqu'à 12 cookies");
-    expect(wrapper.text().replace(/\s/g, " ")).toContain("4,00 €");
+    expect(wrapper.text()).toContain("Jusqu'à 18 cookies");
+    expect(wrapper.text().replace(/\s/g, " ")).toContain("2,00 €");
   });
 
   it("désactive Continuer sans boîte choisie", () => {
     const empty = mount(GiftStep, { props: { quantities: {} } });
-    const filled = mount(GiftStep, { props: { quantities: { "boite-noel": 1 } } });
-    const find = (wrapper: typeof empty) => wrapper.findAll("button").find((button) => button.text() === "Continuer")!;
+    const filled = mount(GiftStep, {
+      props: { quantities: { "boite-couronne-noel": 1 } },
+    });
+    const find = (wrapper: typeof empty) =>
+      wrapper
+        .findAll("button")
+        .find((button) => button.text() === "Continuer")!;
 
     expect(find(empty).attributes("disabled")).toBeDefined();
     expect(find(filled).attributes("disabled")).toBeUndefined();
@@ -28,6 +33,8 @@ describe("GiftStep", () => {
     await wrapper.get("textarea").setValue("Moitié chocolat, moitié noix");
 
     expect(wrapper.get("textarea").attributes("maxlength")).toBe("500");
-    expect(wrapper.emitted("changeComment")).toEqual([["Moitié chocolat, moitié noix"]]);
+    expect(wrapper.emitted("changeComment")).toEqual([
+      ["Moitié chocolat, moitié noix"],
+    ]);
   });
 });

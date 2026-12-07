@@ -10,13 +10,19 @@ describe("useGiftSelection", () => {
 
   it("calcule le total des boîtes choisies", () => {
     draft.setGiftEnabled(true);
-    draft.setGiftBoxQuantity("boite-noel", 2);
+    draft.setGiftBoxQuantity("boite-couronne-noel", 2);
     const selection = useGiftSelection();
 
     expect(selection.isAvailable.value).toBe(true);
     expect(selection.hasBoxes.value).toBe(true);
-    expect(selection.total.value).toBe(8);
-    expect(selection.selectedBoxes.value.map(({ box, quantity, total }) => [box.id, quantity, total])).toEqual([["boite-noel", 2, 8]]);
+    expect(selection.total.value).toBe(4);
+    expect(
+      selection.selectedBoxes.value.map(({ box, quantity, total }) => [
+        box.id,
+        quantity,
+        total,
+      ]),
+    ).toEqual([["boite-couronne-noel", 2, 4]]);
   });
 
   it("ignore les ids inconnus", () => {

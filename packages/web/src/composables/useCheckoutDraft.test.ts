@@ -15,7 +15,9 @@ describe("useCheckoutDraft", () => {
     });
     draft.saveStep("details");
 
-    expect(JSON.parse(localStorage.getItem("cookids:checkout-draft") ?? "null")).toEqual({
+    expect(
+      JSON.parse(localStorage.getItem("cookids:checkout-draft") ?? "null"),
+    ).toEqual({
       details: {
         firstName: "Alice",
         email: "alice@example.com",
@@ -27,7 +29,11 @@ describe("useCheckoutDraft", () => {
   });
 
   it("supprime le brouillon après confirmation", () => {
-    draft.saveDetails({ firstName: "Alice", email: "alice@example.com", deliveryLocation: "" });
+    draft.saveDetails({
+      firstName: "Alice",
+      email: "alice@example.com",
+      deliveryLocation: "",
+    });
     draft.clear();
 
     expect(draft.details.value).toBeNull();
@@ -41,7 +47,11 @@ describe("useCheckoutDraft", () => {
     draft.setGiftComment("Joyeux Noël");
     draft.setGiftEnabled(false);
 
-    expect(draft.gift.value).toEqual({ enabled: false, quantities: {}, comment: undefined });
+    expect(draft.gift.value).toEqual({
+      enabled: false,
+      quantities: {},
+      comment: undefined,
+    });
   });
 
   it("supprime la clé quand la quantité d’une boîte passe à 0", () => {
@@ -60,7 +70,11 @@ describe("useCheckoutDraft", () => {
       return module.useCheckoutDraft();
     }
 
-    const details = { firstName: "Alice", email: "alice@example.com", deliveryLocation: "" };
+    const details = {
+      firstName: "Alice",
+      email: "alice@example.com",
+      deliveryLocation: "",
+    };
 
     it("migre une étape numérique d’un ancien brouillon", async () => {
       const reloaded = await reload({ details, step: 3 });
@@ -79,10 +93,23 @@ describe("useCheckoutDraft", () => {
       const reloaded = await reload({
         details,
         step: "cart",
-        gift: { enabled: true, quantities: { "boite-noel": 2, inconnue: 3, "petit-ecrin": 0, "grande-boite": 99 }, comment: "Hello" },
+        gift: {
+          enabled: true,
+          quantities: {
+            "boite-couronne-noel": 2,
+            inconnue: 3,
+            "petit-ecrin": 0,
+            "grande-boite": 99,
+          },
+          comment: "Hello",
+        },
       });
 
-      expect(reloaded.gift.value).toEqual({ enabled: true, quantities: { "boite-noel": 2 }, comment: "Hello" });
+      expect(reloaded.gift.value).toEqual({
+        enabled: true,
+        quantities: { "boite-couronne-noel": 2 },
+        comment: "Hello",
+      });
     });
 
     it("revient à l’étape cadeau si aucune boîte n’est choisie", async () => {
