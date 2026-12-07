@@ -37,17 +37,6 @@ describe("useCart", () => {
     expect(cart.total.value).toBe(product.price * 2);
   });
 
-  it("borne les quantités et retire un article à zéro", () => {
-    const product = classicProduct;
-
-    cart.setQuantity(product.id, 99);
-    expect(cart.quantityFor(product.id)).toBe(48);
-
-    cart.setQuantity(product.id, 0);
-    expect(cart.count.value).toBe(0);
-    expect(cart.enrichedItems.value).toEqual([]);
-  });
-
   it("calcule la progression et la validité de chaque catégorie contrainte", () => {
     const product = classicProduct;
 

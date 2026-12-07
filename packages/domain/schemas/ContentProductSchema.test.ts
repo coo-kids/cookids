@@ -180,7 +180,6 @@ describe("ContentProductSchema", () => {
           },
           "price": {
             "minimum": 0.01,
-            "multipleOf": 0.01,
             "type": "number",
           },
           "quantityMultiple": {
