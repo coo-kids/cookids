@@ -7,6 +7,7 @@ import type { OrderResponse } from "../types/OrderResponse.js";
 import CheckoutPage from "./CheckoutPage.vue";
 import { siteContent } from "../content/site.js";
 import OrderForm from "../components/OrderForm.vue";
+import GiftStep from "../components/GiftStep.vue";
 import OrderReview from "../components/OrderReview.vue";
 import { useCart } from "../composables/useCart.js";
 import { useCheckoutDraft } from "../composables/useCheckoutDraft.js";
@@ -76,6 +77,62 @@ describe("CheckoutPage", () => {
     expect(wrapper.text()).toContain("Coordonnées");
     expect(wrapper.text()).toContain("Récapitulatif");
     expect(wrapper.text()).toContain("Confirmation");
+    expect(wrapper.text()).not.toContain("Cadeau");
+    expect(wrapper.findAll("ol li")).toHaveLength(4);
+  });
+
+  it("ajoute l’étape cadeau quand la case est cochée et la retire quand elle est décochée", async () => {
+    const wrapper = mountCheckoutPage();
+    const checkbox = wrapper.get('input[type="checkbox"]');
+
+    await checkbox.setValue(true);
+    expect(wrapper.findAll("ol li")).toHaveLength(5);
+    expect(wrapper.get("ol").text()).toContain("Cadeau");
+    expect(wrapper.findAll("ol li")[1].find("svg.lucide-gift-icon").exists()).toBe(true);
+    expect(wrapper.get("ol").text()).not.toContain("1/2");
+
+    await checkbox.setValue(false);
+    expect(wrapper.findAll("ol li")).toHaveLength(4);
+    expect(wrapper.get("ol").text()).not.toContain("Cadeau");
+  });
+
+  it("valide le panier vers l’étape cadeau quand c’est un cadeau", async () => {
+    const wrapper = mountCheckoutPage();
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await openDetails(wrapper);
+
+    expect(wrapper.get("h1").text()).toBe("Votre cadeau");
+    expect(checkoutDraft.step.value).toBe("gift");
+  });
+
+  it("revient à l’étape cadeau depuis les coordonnées", async () => {
+    const wrapper = mountCheckoutPage();
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await openDetails(wrapper);
+    await wrapper.getComponent(GiftStep).vm.$emit("changeQuantity", "boite-noel", 1);
+    await nextTick();
+    await wrapper.getComponent(GiftStep).vm.$emit("continue");
+    await nextTick();
+    expect(wrapper.get("h1").text()).toBe("Vos coordonnées");
+
+    await wrapper.findAll("button").find((button) => button.text() === "Revenir au panier")!.trigger("click");
+    await nextTick();
+
+    expect(wrapper.get("h1").text()).toBe("Votre cadeau");
+  });
+
+  it("masque la case cadeau pour une commande groupée et efface le cadeau", async () => {
+    const wrapper = mountCheckoutPage();
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    expect(checkoutDraft.gift.value.enabled).toBe(true);
+
+    cart.enableGroupedOrder();
+    await nextTick();
+
+    expect(cart.isGrouped.value).toBe(true);
+    expect(checkoutDraft.gift.value.enabled).toBe(false);
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
+    expect(wrapper.findAll("ol li")).toHaveLength(4);
   });
 
   it("étend les boutons du panier en colonne sur mobile et sur une ligne dès sm", () => {
@@ -175,6 +232,19 @@ describe("CheckoutPage", () => {
     expect(localStorage.getItem("cookids:checkout-draft")).toBeNull();
   });
 
+  it("ignore un cadeau restauré sur un panier déjà groupé", async () => {
+    checkoutDraft.setGiftEnabled(true);
+    checkoutDraft.saveStep("gift");
+    cart.enableGroupedOrder();
+
+    const wrapper = mountCheckoutPage();
+    await nextTick();
+
+    expect(checkoutDraft.gift.value.enabled).toBe(false);
+    expect(wrapper.get("ol").text()).not.toContain("Cadeau");
+    expect(wrapper.get("h1").text()).toBe(siteContent.orderTitle);
+  });
+
   it("conserve les coordonnées saisies dans le brouillon", async () => {
     const wrapper = mountCheckoutPage();
     await openDetails(wrapper);
@@ -183,7 +253,7 @@ describe("CheckoutPage", () => {
 
     expect(JSON.parse(localStorage.getItem("cookids:checkout-draft") ?? "null")).toMatchObject({
       details,
-      step: 2,
+      step: "details",
     });
   });
 });

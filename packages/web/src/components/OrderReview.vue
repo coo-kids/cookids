@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { formatEuro } from "@cookids/domain/utils/formatEuro";
+import type { ContentGiftBox } from "@cookids/domain/schemas/ContentGiftBoxSchema.js";
 import { locations } from "../content/locations.js";
 import type { CheckoutDetails } from "../types/CheckoutDetails.js";
 import type { EnrichedCartItem } from "../types/EnrichedCartItem.js";
@@ -17,6 +19,7 @@ const props = withDefaults(defineProps<{
   isLoadingPreview?: boolean;
   grouped?: boolean;
   minimumCompositions?: MinimumComposition[];
+  gift?: { boxes: Array<{ box: ContentGiftBox; quantity: number; total: number }>; comment?: string };
 }>(), {
   categoryCompositions: () => [],
   isCompositionValid: true,
@@ -31,6 +34,15 @@ const isLoading = computed(() => isSubmitting.value || props.isLoadingPreview ==
 watch(isLoading, (loading) => {
   if (loading) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 }, { immediate: true, flush: "sync" });
+const giftBoxes = computed(() => props.gift?.boxes ?? []);
+const giftTotal = computed(() => giftBoxes.value.reduce((sum, line) => sum + line.total, 0));
+const giftComment = computed(() => props.gift?.comment?.trim() ?? "");
+const giftPayload = computed(() => giftBoxes.value.length === 0
+  ? undefined
+  : {
+      boxes: giftBoxes.value.map(({ box, quantity }) => ({ boxId: box.id, quantity })),
+      ...(giftComment.value ? { comment: giftComment.value } : {})
+    });
 const deliveryLocationLabel = computed(
   () => locations.find((location) => location.id === props.details.deliveryLocation)?.label ?? props.details.deliveryLocation
 );
@@ -61,7 +73,8 @@ async function submitOrder(): Promise<void> {
           ? new Date(`${props.details.targetDeliveryDate}T00:00:00.000Z`).toISOString()
           : undefined,
         deliveryComment: props.details.deliveryComment,
-        items: props.items.map(({ productId, quantity, toppingIds, participantLabel }) => ({ productId, quantity, toppingIds, participantLabel }))
+        items: props.items.map(({ productId, quantity, toppingIds, participantLabel }) => ({ productId, quantity, toppingIds, participantLabel })),
+        ...(giftPayload.value ? { gift: giftPayload.value } : {})
       })
     });
     const payload = await response.json();
@@ -88,6 +101,26 @@ async function submitOrder(): Promise<void> {
     <section aria-labelledby="order-summary-title">
       <h2 id="order-summary-title" class="text-[1.7rem]">Votre commande</h2>
       <CheckoutSummary :items="items" :total="total" :category-compositions="categoryCompositions" :minimum-compositions="minimumCompositions" :grouped="grouped" />
+    </section>
+
+    <section v-if="giftBoxes.length > 0" class="mt-10" aria-labelledby="gift-summary-title">
+      <h2 id="gift-summary-title" class="text-[1.7rem]">Emballage cadeau</h2>
+      <div class="rounded-2xl border border-[#eadace] bg-white p-5">
+        <ul class="m-0 grid list-none gap-3 p-0">
+          <li v-for="line in giftBoxes" :key="line.box.id" class="flex items-baseline justify-between gap-4">
+            <span>{{ line.box.name }} <span class="font-sans text-sm text-[#80685d]">× {{ line.quantity }}</span></span>
+            <span class="font-sans font-bold text-cookids-coral">{{ formatEuro(line.total) }}</span>
+          </li>
+        </ul>
+        <dl class="m-0 mt-4 border-t border-[#eadace] pt-4">
+          <dt class="font-sans text-xs font-bold uppercase tracking-[.08em] text-[#80685d]">Commentaire</dt>
+          <dd class="m-0 mt-1 whitespace-pre-line">{{ giftComment || "Aucun commentaire" }}</dd>
+        </dl>
+      </div>
+      <p class="m-0 mt-4 flex items-baseline justify-between gap-4 font-sans text-lg font-bold">
+        <span>Total avec emballage</span>
+        <span class="text-cookids-coral">{{ formatEuro(total + giftTotal) }}</span>
+      </p>
     </section>
 
     <section class="mt-10" aria-labelledby="customer-summary-title">

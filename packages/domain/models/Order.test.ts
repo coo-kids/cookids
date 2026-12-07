@@ -2,6 +2,9 @@ import "reflect-metadata";
 import { compile } from "@tsed/schema";
 import { describe, expect, it } from "vitest";
 import { Order } from "./Order.js";
+import { OrderGift } from "./OrderGift.js";
+import { OrderGiftBox } from "./OrderGiftBox.js";
+import { OrderItem } from "./OrderItem.js";
 
 describe("Order", () => {
   it("compile son modèle Ts.ED", () => {
@@ -33,6 +36,64 @@ describe("Order", () => {
             "required": [
               "firstName",
               "email",
+            ],
+            "type": "object",
+          },
+          "OrderGiftBoxResponse": {
+            "properties": {
+              "boxId": {
+                "minLength": 1,
+                "type": "string",
+              },
+              "boxName": {
+                "minLength": 1,
+                "type": "string",
+              },
+              "quantity": {
+                "maximum": 48,
+                "minimum": 1,
+                "multipleOf": 1,
+                "type": "integer",
+              },
+              "total": {
+                "minimum": 0,
+                "type": "number",
+              },
+              "unitPrice": {
+                "minimum": 0,
+                "type": "number",
+              },
+            },
+            "required": [
+              "boxId",
+              "quantity",
+              "boxName",
+              "unitPrice",
+              "total",
+            ],
+            "type": "object",
+          },
+          "OrderGiftResponse": {
+            "properties": {
+              "boxes": {
+                "items": {
+                  "$ref": "#/definitions/OrderGiftBoxResponse",
+                },
+                "minItems": 1,
+                "type": "array",
+              },
+              "comment": {
+                "maxLength": 500,
+                "type": "string",
+              },
+              "total": {
+                "minimum": 0,
+                "type": "number",
+              },
+            },
+            "required": [
+              "boxes",
+              "total",
             ],
             "type": "object",
           },
@@ -110,6 +171,9 @@ describe("Order", () => {
             "minLength": 1,
             "type": "string",
           },
+          "gift": {
+            "$ref": "#/definitions/OrderGiftResponse",
+          },
           "id": {
             "type": "number",
           },
@@ -146,5 +210,20 @@ describe("Order", () => {
         "type": "object",
       }
     `);
+  });
+
+  it("ajoute le prix des boîtes au total", () => {
+    const item = new OrderItem();
+    item.quantity = 2;
+    item.unitPrice = 6;
+    const box = new OrderGiftBox();
+    box.quantity = 2;
+    box.unitPrice = 4;
+    const order = new Order();
+    order.items = [item];
+    order.gift = new OrderGift();
+    order.gift.boxes = [box];
+
+    expect(order.total).toBe(20);
   });
 });

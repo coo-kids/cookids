@@ -48,12 +48,12 @@ describe("AppHeader", () => {
   it("rouvre le récapitulatif du panier sans effacer les coordonnées", async () => {
     const details = { firstName: "Camille", email: "camille@example.com", deliveryLocation: "IFSSO_kgDOBOB43g" };
     checkoutDraft.saveDetails(details);
-    checkoutDraft.saveStep(2);
+    checkoutDraft.saveStep("details");
     const wrapper = mount(AppHeader, { global: { plugins: [router] } });
 
     await wrapper.get('a[aria-label="Voir le panier"]').trigger("click");
 
-    expect(checkoutDraft.step.value).toBe(1);
+    expect(checkoutDraft.step.value).toBe("cart");
     expect(checkoutDraft.details.value).toEqual(details);
   });
 

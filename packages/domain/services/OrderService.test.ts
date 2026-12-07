@@ -4,8 +4,10 @@ import { DITest } from "@tsed/di";
 import { deserialize } from "@tsed/json-mapper";
 import { CatalogProvider } from "../catalog/CatalogProvider.js";
 import { DeliveryLocationProvider } from "../content/DeliveryLocationProvider.js";
+import { GiftBoxProvider } from "../content/GiftBoxProvider.js";
 import { MailService } from "../mail/MailService.js";
 import type { ContentCatalog } from "../schemas/ContentCatalogSchema.js";
+import type { ContentGiftBox } from "../schemas/ContentGiftBoxSchema.js";
 import { Order } from "../models/Order.js";
 import { OrderRepository } from "../repositories/OrderRepository.js";
 import { OrderService } from "./OrderService.js";
@@ -125,6 +127,23 @@ class TestCatalogProvider extends CatalogProvider {
   }
 }
 
+let giftBoxes: ContentGiftBox[] = [];
+
+class TestGiftBoxProvider extends GiftBoxProvider {
+  async getGiftBoxes() {
+    return giftBoxes;
+  }
+}
+
+const christmasBox: ContentGiftBox = {
+  id: "boite-noel",
+  name: "Boîte de Noël",
+  description: "Notre boîte de fête",
+  image: "/images/products/biscuits-noel.jpg",
+  capacity: 12,
+  price: 4,
+};
+
 let fixedDeliveryDates: string[] = [];
 
 class TestDeliveryLocationProvider extends DeliveryLocationProvider {
@@ -148,6 +167,7 @@ async function createFixture(): Promise<{
       token: DeliveryLocationProvider,
       use: new TestDeliveryLocationProvider(),
     },
+    { token: GiftBoxProvider, use: new TestGiftBoxProvider() },
   ]);
   return { service, repository, mailService };
 }
@@ -161,6 +181,7 @@ function createOrderInput(
       participantLabel?: string;
     }>;
     targetDeliveryDate?: Date;
+    gift?: { boxes: Array<{ boxId: string; quantity: number }>; comment?: string };
   } = {},
 ): Order {
   return deserialize<Order>(
@@ -177,6 +198,7 @@ function createOrderInput(
         { productId: "financiers-amandes", quantity: 10 },
       ],
       targetDeliveryDate: overrides.targetDeliveryDate,
+      gift: overrides.gift,
     },
     { type: Order, groups: ["create"], strictGroups: true, useAlias: false },
   );
@@ -188,6 +210,78 @@ describe("OrderService", () => {
   afterEach(() => {
     DITest.reset();
     fixedDeliveryDates = [];
+    giftBoxes = [];
+  });
+
+  describe("emballage cadeau", () => {
+    it("applique le prix des boîtes depuis le contenu", async () => {
+      giftBoxes = [christmasBox];
+      const { service } = await createFixture();
+
+      const order = await service.create(
+        createOrderInput({
+          items: [{ productId: "cookie-cafe-noix", quantity: 12 }],
+          gift: { boxes: [{ boxId: "boite-noel", quantity: 2 }] },
+        }),
+      );
+
+      expect(order.gift?.boxes[0]?.unitPrice).toBe(4);
+      expect(order.gift?.boxes[0]?.boxName).toBe("Boîte de Noël");
+      expect(order.total).toBe(20);
+    });
+
+    it("rejette un cadeau sur une commande groupée", async () => {
+      giftBoxes = [christmasBox];
+      const { service } = await createFixture();
+
+      await expect(
+        service.create(
+          createOrderInput({
+            items: [{ productId: "cookie-cafe-noix", quantity: 12, participantLabel: "Camille" }],
+            gift: { boxes: [{ boxId: "boite-noel", quantity: 1 }] },
+          }),
+        ),
+      ).rejects.toThrow("L'emballage cadeau n'est pas disponible pour une commande groupée.");
+    });
+
+    it("rejette un cadeau quand aucune boîte n'est configurée", async () => {
+      const { service } = await createFixture();
+
+      await expect(
+        service.create(createOrderInput({ gift: { boxes: [{ boxId: "boite-noel", quantity: 1 }] } })),
+      ).rejects.toThrow("L'emballage cadeau n'est pas disponible.");
+    });
+
+    it("rejette une boîte en double", async () => {
+      giftBoxes = [christmasBox];
+      const { service } = await createFixture();
+
+      await expect(
+        service.create(
+          createOrderInput({
+            gift: { boxes: [{ boxId: "boite-noel", quantity: 1 }, { boxId: "boite-noel", quantity: 2 }] },
+          }),
+        ),
+      ).rejects.toThrow("Chaque boîte cadeau ne peut apparaître qu'une fois.");
+    });
+
+    it("rejette une boîte inconnue", async () => {
+      giftBoxes = [christmasBox];
+      const { service } = await createFixture();
+
+      await expect(
+        service.create(createOrderInput({ gift: { boxes: [{ boxId: "inconnue", quantity: 1 }] } })),
+      ).rejects.toThrow("Une boîte cadeau demandée n'existe pas.");
+    });
+
+    it("accepte une commande sans cadeau quand aucune boîte n'est configurée", async () => {
+      const { service } = await createFixture();
+
+      const order = await service.create(createOrderInput());
+
+      expect(order.gift).toBeUndefined();
+      expect(order.total).toBe(17);
+    });
   });
 
   it("crée une commande normalisée et recalcule son total", async () => {

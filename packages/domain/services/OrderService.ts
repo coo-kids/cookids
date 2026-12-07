@@ -1,6 +1,7 @@
 import { context, inject, Injectable } from "@tsed/di";
 import { CatalogProvider } from "../catalog/CatalogProvider.js";
 import { DeliveryLocationProvider } from "../content/DeliveryLocationProvider.js";
+import { GiftBoxProvider } from "../content/GiftBoxProvider.js";
 import { MailService } from "../mail/MailService.js";
 import { Order } from "../models/Order.js";
 import { OrderRepository } from "../repositories/OrderRepository.js";
@@ -14,6 +15,8 @@ export class OrderService {
   private readonly catalogProvider = inject<CatalogProvider>(CatalogProvider);
   private readonly deliveryLocationProvider = inject<DeliveryLocationProvider>(DeliveryLocationProvider);
 
+  private readonly giftBoxProvider = inject<GiftBoxProvider>(GiftBoxProvider);
+
   async create(orderInput: Order): Promise<Order> {
     const logger = context().logger;
 
@@ -25,6 +28,7 @@ export class OrderService {
 
     await this.checkLocation(orderInput);
     await this.resolveProducts(orderInput);
+    await this.resolveGiftBoxes(orderInput);
 
     const ticket = await this.orderRepository.save(orderInput);
     orderInput.id = ticket.id;
@@ -84,6 +88,36 @@ export class OrderService {
     this.checkProductQuantityMultiples(order, catalog);
     this.checkProductMinimumQuantities(order, catalog);
     this.checkCategoryQuantityMultiples(order, catalog);
+  }
+
+  protected async resolveGiftBoxes(order: Order) {
+    if (!order.gift) return;
+
+    if (order.items.some((item) => item.participantLabel !== undefined)) {
+      throw new OrderValidationError("L'emballage cadeau n'est pas disponible pour une commande groupée.");
+    }
+
+    const giftBoxes = await this.giftBoxProvider.getGiftBoxes();
+
+    if (giftBoxes.length === 0) {
+      throw new OrderValidationError("L'emballage cadeau n'est pas disponible.");
+    }
+
+    const boxIds = order.gift.boxes.map((orderBox) => orderBox.boxId);
+
+    if (new Set(boxIds).size !== boxIds.length) {
+      throw new OrderValidationError("Chaque boîte cadeau ne peut apparaître qu'une fois.");
+    }
+
+    for (const orderBox of order.gift.boxes) {
+      const box = giftBoxes.find((giftBox) => giftBox.id === orderBox.boxId);
+
+      if (!box) {
+        throw new OrderValidationError("Une boîte cadeau demandée n'existe pas.");
+      }
+
+      orderBox.setBox(box);
+    }
   }
 
   protected checkParticipantLabels(order: Order) {

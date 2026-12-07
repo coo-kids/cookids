@@ -1,0 +1,19 @@
+boxes:
+  - id: boite-sapin-noel
+    name: Boîte sapin de Noël
+    description: Une boîte en carton avec un sapin de Noël. La couleur du sapin et du cadeau ne sont pas garantis.
+    image: /images/products/boite_sapin_noel.jpg
+    capacity: 18
+    price: 2.00
+  - id: boite-couronne-noel
+    name: Boîte Couronne de Noël
+    description: Une boîte en carton avec une couronne de Noël peinte et un noeud en origami.
+    image: /images/products/boite_couronne_noel.jpg
+    capacity: 18
+    price: 2.00
+  # - id: grande-boite
+  #   name: Grande boîte à partager
+  #   description: Une grande boîte pour toute la famille, fermée d'un ruban fait main.
+  #   image: /images/products/pot-cookies.jpg
+  #   capacity: 24
+  #   price: 6.00

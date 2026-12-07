@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { injector } from "@tsed/di";
 import { OrderItem } from "@cookids/domain/models/OrderItem.js";
+import { OrderGift } from "@cookids/domain/models/OrderGift.js";
+import { OrderGiftBox } from "@cookids/domain/models/OrderGiftBox.js";
 
 const { createTransport, sendMail } = vi.hoisted(() => ({
   createTransport: vi.fn(),
@@ -36,6 +38,7 @@ describe("GmailMailService", () => {
       html: expect.stringMatching(/la boîte de 12[\s\S]*Wero[\s\S]*PayPal[\s\S]*Virement bancaire/),
     }));
     expect(sendMail.mock.calls[0]?.[0].html).toContain("Chocolat noir, Café");
+    expect(sendMail.mock.calls[0]?.[0].html).not.toContain("Emballage cadeau");
   });
 
   it("rejette une configuration Gmail incomplète", async () => {
@@ -70,5 +73,31 @@ describe("GmailMailService", () => {
     const html = sendMail.mock.calls[0]?.[0].html;
     expect(html).toContain("Camille — 5.00 €");
     expect(html).toContain("Bureau — 7.00 €");
+  });
+
+  it("présente l'emballage cadeau et échappe le commentaire", async () => {
+    const { GmailMailService } = await import("./GmailMailService.js");
+    const box = new OrderGiftBox();
+    box.boxId = "boite-noel";
+    box.quantity = 2;
+    box.setBox({ id: "boite-noel", name: "Boîte de Noël", price: 4 } as Parameters<OrderGiftBox["setBox"]>[0]);
+    const gift = Object.assign(new OrderGift(), { boxes: [box], comment: "<b>Léa</b>" });
+    await new GmailMailService().sendOrderConfirmation({
+      id: 44,
+      createdAt: new Date(),
+      customer: { firstName: "Camille", email: "camille@example.com" },
+      deliveryLocation: "rosa-parks",
+      items: [Object.assign(new OrderItem(), { productId: "cookie", productName: "Cookie", unitPrice: 12, unitLabel: "la boîte de 12", quantity: 1 })],
+      gift,
+      total: 20,
+      status: "new",
+    });
+
+    const html = sendMail.mock.calls[0]?.[0].html;
+    expect(html).toContain("Emballage cadeau");
+    expect(html).toContain("<th>Boîte</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th>");
+    expect(html).toContain("<td>Boîte de Noël</td><td>2</td><td>4.00 €</td><td>8.00 €</td>");
+    expect(html).toContain("&lt;b&gt;Léa&lt;/b&gt;");
+    expect(html).not.toContain("<b>Léa</b>");
   });
 });
