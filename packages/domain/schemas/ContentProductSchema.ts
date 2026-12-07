@@ -16,7 +16,7 @@ export const ContentProductSchema = s.object({
   name: s.string().maxLength(120).required(),
   description: s.string().maxLength(240).required(),
   ingredients: s.array(ContentProductIngredientSchema).required(),
-  price: s.number().minimum(0.01).multipleOf(0.01).required(),
+  price: s.number().minimum(0.01).required(),
   image: s.string().maxLength(200).required(),
   category: s.string().maxLength(80).required(),
   unitLabel: s.string().maxLength(60).required(),
