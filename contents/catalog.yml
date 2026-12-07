@@ -586,3 +586,64 @@ products:
     image: /images/products/pot-cookies.jpg
     category: autres
     unitLabel: 1 pot
+
+  - id: amandes-chocolat-cannelle
+    name: Amandes au chocolat et à la cannelle
+    description: Amandes au chocolat et à la cannelle
+    ingredients:
+      - label: Amandes
+        is_allergen: true
+      - label: Chocolat noir
+        is_allergen: false
+      - label: Cacao en poudre
+        is_allergen: false
+      - label: Sucre
+        is_allergen: false
+      - label: Cannelle
+        is_allergen: false
+    price: 0.07
+    image: /images/products/amandes-chocolat.jpg
+    category: autres
+    unitLabel: 10 g
+    minimumQuantity: 100
+    quantityMultiple: 10
+
+  - id: amandes-chocolat
+    name: Amandes au chocolat
+    description: Amandes au chocolat
+    ingredients:
+      - label: Amandes
+        is_allergen: true
+      - label: Chocolat noir
+        is_allergen: false
+      - label: Cacao en poudre
+        is_allergen: false
+      - label: Sucre
+        is_allergen: false
+    price: 0.07
+    image: /images/products/amandes-chocolat.jpg
+    category: autres
+    unitLabel: 10 g
+    minimumQuantity: 100
+    quantityMultiple: 10
+
+  - id: noix-caramelises-chocolat
+    name: Noix caramélisés au chocolat et à la cannelle
+    description: Noix caramélisés au chocolat et à la cannelle
+    ingredients:
+      - label: Noix
+        is_allergen: true
+      - label: Chocolat noir
+        is_allergen: false
+      - label: Cacao en poudre
+        is_allergen: false
+      - label: Sucre
+        is_allergen: false
+      - label: Cannelle
+        is_allergen: false
+    price: 0.07
+    image: /images/products/noix-caramelises.jpg
+    category: autres
+    unitLabel: 10 g
+    minimumQuantity: 100
+    quantityMultiple: 10

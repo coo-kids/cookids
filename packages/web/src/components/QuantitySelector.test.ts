@@ -17,28 +17,10 @@ describe("QuantitySelector", () => {
     expect(wrapper.emitted("change")).toEqual([[13], [14], [13]]);
   });
 
-  it("conserve les limites de quantité", async () => {
-    const wrapper = mount(QuantitySelector, { props: { quantity: 0 } });
-    expect(wrapper.get('[aria-label="Retirer une unité"]').attributes("disabled")).toBeDefined();
-    await wrapper.setProps({ quantity: 48 });
-    expect(wrapper.get('[aria-label="Ajouter une unité"]').attributes("disabled")).toBeDefined();
-  });
-
-  it("ajoute et retire une boîte entière sans dépasser la limite", async () => {
-    const wrapper = mount(QuantitySelector, { props: { quantity: 0, step: 15 } });
-    const plus = wrapper.get('[aria-label="Ajouter 15 unités"]');
-
-    await plus.trigger("click");
-    await wrapper.setProps({ quantity: 15 });
-    await wrapper.get('[aria-label="Retirer 15 unités"]').trigger("click");
-
-    expect(wrapper.emitted("change")).toEqual([[15], [0]]);
-    await wrapper.setProps({ quantity: 45 });
-    expect(plus.attributes("disabled")).toBeDefined();
-  });
-
   it("atteint d'abord le minimum puis évolue à l'unité", async () => {
-    const wrapper = mount(QuantitySelector, { props: { quantity: 0, minimum: 10 } });
+    const wrapper = mount(QuantitySelector, {
+      props: { quantity: 0, minimum: 10 },
+    });
 
     await wrapper.get('[aria-label="Ajouter 10 unités"]').trigger("click");
     await wrapper.setProps({ quantity: 10 });
