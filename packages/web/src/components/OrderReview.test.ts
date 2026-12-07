@@ -3,7 +3,18 @@ import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CheckoutDetails } from "../types/CheckoutDetails.js";
 import type { EnrichedCartItem } from "../types/EnrichedCartItem.js";
+import { formatEuro } from "@cookids/domain/utils/formatEuro.js";
 import OrderReview from "./OrderReview.vue";
+
+const giftBox = {
+  id: "boite-noel",
+  name: "Boîte de Noël",
+  description: "Notre boîte de fête.",
+  image: "/images/products/biscuits-noel.jpg",
+  capacity: 12,
+  price: 4
+};
+const normalize = (text: string) => text.replace(/\s+/g, " ");
 
 const items: EnrichedCartItem[] = [{
   key: "cookie-cafe-noix",
@@ -138,5 +149,84 @@ describe("OrderReview", () => {
     expect(wrapper.attributes("aria-busy")).toBe("false");
     if (ok) expect(wrapper.emitted("success")).toHaveLength(1);
     else expect(wrapper.get('[role="alert"]').text()).toBe("Erreur d'envoi");
+  });
+
+  it("affiche les boîtes et le commentaire cadeau", () => {
+    const wrapper = mount(OrderReview, {
+      props: { details, items, total: 15, gift: { boxes: [{ box: giftBox, quantity: 2, total: 8 }], comment: "Une pour Léa" } }
+    });
+    wrappers.push(wrapper);
+    const text = normalize(wrapper.text());
+
+    expect(wrapper.findAll("h2").map((heading) => heading.text())).toEqual(["Votre commande", "Emballage cadeau", "Vos coordonnées", "Livraison"]);
+    expect(text).toContain("Boîte de Noël");
+    expect(text).toContain("Boîte de Noël × 2");
+    expect(text).toContain(normalize(formatEuro(8)));
+    expect(text).toContain("Une pour Léa");
+  });
+
+  it("exclut les boîtes du total du tableau et les inclut dans le total avec emballage", () => {
+    const wrapper = mount(OrderReview, {
+      props: { details, items, total: 12, gift: { boxes: [{ box: giftBox, quantity: 2, total: 8 }] } }
+    });
+    wrappers.push(wrapper);
+
+    expect(normalize(wrapper.get("tfoot").text())).toContain(`Total${normalize(formatEuro(12))}`);
+    expect(normalize(wrapper.get("tfoot").text())).not.toContain(normalize(formatEuro(20)));
+    expect(normalize(wrapper.get('[aria-labelledby="gift-summary-title"]').text())).toContain(`Total avec emballage${normalize(formatEuro(20))}`);
+  });
+
+  it("n'affiche pas Total avec emballage sans cadeau", () => {
+    const wrapper = mountReview();
+    expect(wrapper.text()).not.toContain("Total avec emballage");
+  });
+
+  it("affiche Aucun commentaire sans commentaire cadeau", () => {
+    const wrapper = mount(OrderReview, {
+      props: { details, items, total: 15, gift: { boxes: [{ box: giftBox, quantity: 2, total: 8 }] } }
+    });
+    wrappers.push(wrapper);
+    expect(wrapper.get('[aria-labelledby="gift-summary-title"]').text()).toContain("Aucun commentaire");
+  });
+
+  it("envoie seulement boxId, quantity et comment", async () => {
+    const fetchMock = vi.fn((_url: string, _init?: RequestInit) => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+    const wrapper = mount(OrderReview, {
+      props: { details, items, total: 15, gift: { boxes: [{ box: giftBox, quantity: 2, total: 8 }], comment: "  Une pour Léa  " } }
+    });
+    wrappers.push(wrapper);
+
+    await wrapper.findAll("button").find((button) => button.text() === "Valider la commande")!.trigger("click");
+
+    const body = JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string);
+    expect(body.gift).toEqual({ boxes: [{ boxId: "boite-noel", quantity: 2 }], comment: "Une pour Léa" });
+  });
+
+  it("omet le commentaire cadeau vide après trim", async () => {
+    const fetchMock = vi.fn((_url: string, _init?: RequestInit) => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+    const wrapper = mount(OrderReview, {
+      props: { details, items, total: 15, gift: { boxes: [{ box: giftBox, quantity: 1, total: 4 }], comment: "   " } }
+    });
+    wrappers.push(wrapper);
+
+    await wrapper.findAll("button").find((button) => button.text() === "Valider la commande")!.trigger("click");
+
+    const body = JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string);
+    expect(body.gift).toEqual({ boxes: [{ boxId: "boite-noel", quantity: 1 }] });
+  });
+
+  it.each([undefined, { boxes: [] }])("n'envoie pas de gift sans boîte (%j)", async (gift) => {
+    const fetchMock = vi.fn((_url: string, _init?: RequestInit) => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+    const wrapper = mount(OrderReview, { props: { details, items, total: 7, gift } });
+    wrappers.push(wrapper);
+
+    await wrapper.findAll("button").find((button) => button.text() === "Valider la commande")!.trigger("click");
+
+    const body = JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string);
+    expect(body).not.toHaveProperty("gift");
+    expect(wrapper.findAll("h2").map((heading) => heading.text())).not.toContain("Emballage cadeau");
   });
 });

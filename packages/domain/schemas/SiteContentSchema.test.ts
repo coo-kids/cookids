@@ -43,6 +43,11 @@ describe("SiteContentSchema", () => {
             "minLength": 1,
             "type": "string",
           },
+          "giftIntro": {
+            "maxLength": 240,
+            "minLength": 1,
+            "type": "string",
+          },
           "heroText": {
             "maxLength": 500,
             "minLength": 1,
@@ -163,6 +168,7 @@ describe("SiteContentSchema", () => {
           "heroText",
           "catalogTitle",
           "cookiesNote",
+          "giftIntro",
           "orderTitle",
           "footer",
           "projectLabel",

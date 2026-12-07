@@ -3,6 +3,8 @@ import { DITest, injector } from "@tsed/di";
 import { CatalogProvider } from "@cookids/domain/catalog/CatalogProvider.js";
 import type { GitHubOrderRepository as GitHubOrderRepositoryType } from "./GitHubOrderRepository.js";
 import { OrderItem } from "@cookids/domain/models/OrderItem.js";
+import { OrderGift } from "@cookids/domain/models/OrderGift.js";
+import { OrderGiftBox } from "@cookids/domain/models/OrderGiftBox.js";
 
 const issueCreate = vi
   .fn()
@@ -110,6 +112,7 @@ describe("GitHubOrderRepository", () => {
       }),
     );
     expect(issueCreate.mock.calls[0]?.[0].body).toContain("## Livraison");
+    expect(issueCreate.mock.calls[0]?.[0].body).not.toContain("Emballage cadeau");
     expect(issueCreate.mock.calls[0]?.[0].body).toContain(
       "**Commentaire :** Merci de sonner à l’arrivée",
     );
@@ -154,6 +157,34 @@ describe("GitHubOrderRepository", () => {
       expect.stringContaining("updateProjectV2ItemFieldValue"),
       expect.objectContaining({ optionId: "pending-option-id" }),
     );
+  });
+
+  it("ajoute l'emballage cadeau au détail de l'issue", async () => {
+    const { GitHubOrderRepository } = await import("./GitHubOrderRepository.js");
+    const repository = await DITest.invoke<GitHubOrderRepositoryType>(GitHubOrderRepository, [
+      { token: CatalogProvider, use: catalogProvider },
+    ]);
+    const box = new OrderGiftBox();
+    box.boxId = "boite-noel";
+    box.quantity = 2;
+    box.setBox({ id: "boite-noel", name: "Boîte de Noël", price: 4 } as Parameters<OrderGiftBox["setBox"]>[0]);
+    const gift = Object.assign(new OrderGift(), { boxes: [box], comment: "Une pour Léa" });
+
+    await repository.save({
+      createdAt: new Date(),
+      customer: { firstName: "Camille", email: "camille@example.com" },
+      deliveryLocation: "rosa-parks-option-id",
+      items: [Object.assign(new OrderItem(), { productId: "cookie", productName: "Cookie", unitPrice: 12, unitLabel: "la boîte de 12", quantity: 1 })],
+      gift,
+      total: 20,
+      status: "new",
+    });
+
+    const body = issueCreate.mock.calls[0]?.[0].body;
+    expect(body).toContain("## Emballage cadeau");
+    expect(body).toContain("| Boîte de Noël | 2 | 4.00 € | 8.00 € |");
+    expect(body).toContain("**Commentaire :** Une pour Léa");
+    expect(body.indexOf("## Emballage cadeau")).toBeLessThan(body.indexOf("**Total"));
   });
 
   it("regroupe le détail de l'issue par participant avec les sous-totaux", async () => {

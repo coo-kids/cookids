@@ -25,6 +25,7 @@ export const SiteContentSchema = s.object({
   heroText: s.string().maxLength(500).required(),
   catalogTitle: s.string().maxLength(160).required(),
   cookiesNote: s.string().maxLength(300).required(),
+  giftIntro: s.string().maxLength(240).required(),
   orderTitle: s.string().maxLength(160).required(),
   footer: s.string().maxLength(240).required(),
   projectLabel: s.string().maxLength(80).required(),

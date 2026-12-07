@@ -1,0 +1,19 @@
+boxes:
+  - id: petit-ecrin
+    name: Petit écrin
+    description: Une petite boîte en carton kraft, nouée à la main d'un ruban rouge.
+    image: /images/products/cookie-chocolat.jpg
+    capacity: 6
+    price: 2.50
+  - id: boite-noel
+    name: Boîte de Noël
+    description: Notre boîte de fête, décorée à la main, idéale sous le sapin.
+    image: /images/products/biscuits-noel.jpg
+    capacity: 12
+    price: 4.00
+  - id: grande-boite
+    name: Grande boîte à partager
+    description: Une grande boîte pour toute la famille, fermée d'un ruban fait main.
+    image: /images/products/pot-cookies.jpg
+    capacity: 24
+    price: 6.00

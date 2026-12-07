@@ -21,6 +21,10 @@ export class GmailMailService extends MailService {
       }).join("")
       : formatRows(order.items);
 
+    const gift = order.gift
+      ? `<h2>Emballage cadeau</h2><table><thead><tr><th>Boîte</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>${order.gift.boxes.map((box) => `<tr><td>${this.escapeHtml(box.boxName)}</td><td>${box.quantity}</td><td>${box.unitPrice.toFixed(2)} €</td><td>${box.total.toFixed(2)} €</td></tr>`).join("")}</tbody></table>${order.gift.comment ? `<p><strong>Commentaire :</strong> ${this.escapeHtml(order.gift.comment)}</p>` : ""}`
+      : "";
+
     await nodemailer
       .createTransport({
         service: "gmail",
@@ -30,7 +34,7 @@ export class GmailMailService extends MailService {
         from: user,
         to: order.customer.email,
         subject: `Confirmation de votre commande #${order.id}`,
-        html: `<h1>Merci pour votre commande</h1><p>Votre numéro de suivi est <strong>#${order.id}</strong>.</p><table><thead><tr><th>Produit</th><th>Quantité</th><th>Unité</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><p><strong>Total : ${order.total.toFixed(2)} €</strong></p><h2>Comment régler votre commande ?</h2><p>Pour payer votre commande, vous avez plusieurs possibilités :</p><ul><li><strong>Wero :</strong> 06 02 31 12 68</li><li><strong>PayPal :</strong> sylinelee@hotmail.fr — sélectionnez « Entre proches »</li><li><strong>Espèces</strong></li><li><strong>Virement bancaire :</strong> veuillez répondre à cet email pour me demander mon RIB.</li></ul><p>Merci pour votre confiance et votre gourmandise !</p>`,
+        html: `<h1>Merci pour votre commande</h1><p>Votre numéro de suivi est <strong>#${order.id}</strong>.</p><table><thead><tr><th>Produit</th><th>Quantité</th><th>Unité</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>${gift}<p><strong>Total : ${order.total.toFixed(2)} €</strong></p><h2>Comment régler votre commande ?</h2><p>Pour payer votre commande, vous avez plusieurs possibilités :</p><ul><li><strong>Wero :</strong> 06 02 31 12 68</li><li><strong>PayPal :</strong> sylinelee@hotmail.fr — sélectionnez « Entre proches »</li><li><strong>Espèces</strong></li><li><strong>Virement bancaire :</strong> veuillez répondre à cet email pour me demander mon RIB.</li></ul><p>Merci pour votre confiance et votre gourmandise !</p>`,
       });
   }
 

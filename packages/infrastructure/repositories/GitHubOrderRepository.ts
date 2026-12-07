@@ -188,6 +188,10 @@ export class GitHubOrderRepository extends OrderRepository {
       ? `\n\n## Livraison\n\n**Commentaire :** ${order.deliveryComment}`
       : "";
 
-    return `## Commande\n\n${orderDetails}\n\n**Total : ${order.total.toFixed(2)} €**${deliveryComment}`;
+    const gift = order.gift
+      ? `\n\n## Emballage cadeau\n\n| Boîte | Quantité | Prix unitaire | Sous-total |\n| --- | ---: | ---: | ---: |\n${order.gift.boxes.map((box) => `| ${box.boxName} | ${box.quantity} | ${box.unitPrice.toFixed(2)} € | ${box.total.toFixed(2)} € |`).join("\n")}${order.gift.comment ? `\n\n**Commentaire :** ${order.gift.comment}` : ""}`
+      : "";
+
+    return `## Commande\n\n${orderDetails}${gift}\n\n**Total : ${order.total.toFixed(2)} €**${deliveryComment}`;
   }
 }

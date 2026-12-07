@@ -1,6 +1,7 @@
 import { OnDeserialize } from "@tsed/json-mapper";
 import { CollectionOf, Enum, ForwardGroups, Groups, MaxLength, MinItems, Minimum, Property, Required } from "@tsed/schema";
 import { OrderCustomer } from "./OrderCustomer.js";
+import { OrderGift } from "./OrderGift.js";
 import { OrderItem } from "./OrderItem.js";
 
 export class Order {
@@ -24,12 +25,16 @@ export class Order {
   @ForwardGroups()
   items!: OrderItem[];
 
+  @Property(OrderGift)
+  @ForwardGroups()
+  gift?: OrderGift;
+
   @Property()
   @Required()
   @Minimum(0)
   @Groups("!create")
   get total(): number {
-    return this.items.reduce((total, item) => total + item.total, 0)
+    return this.items.reduce((total, item) => total + item.total, 0) + (this.gift?.total ?? 0);
   }
 
   @Property()

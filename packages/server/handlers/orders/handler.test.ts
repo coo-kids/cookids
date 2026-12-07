@@ -45,6 +45,33 @@ describe("handleOrderRequest", () => {
     });
   });
 
+  it("ignore le prix d'une boîte envoyé par le navigateur", async () => {
+    const response = await handleOrderRequest(new Request("https://cookids.test/api/orders", {
+      method: "POST",
+      body: JSON.stringify({
+        customer: { firstName: "Camille", email: "camille@example.com" },
+        deliveryLocation: "IFSSO_kgDOBOB43g",
+        targetDeliveryDate: "2026-10-01T00:00:00.000Z",
+        items: [{ productId: "cookie-chocolat-noir", quantity: 12 }],
+        gift: {
+          boxes: [{ boxId: "boite-noel", quantity: 1, unitPrice: 0, total: 0 }],
+          comment: "  Une pour Léa  "
+        }
+      })
+    }));
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toMatchObject({
+      order: {
+        total: 16,
+        gift: {
+          boxes: [{ boxId: "boite-noel", quantity: 1, unitPrice: 4, total: 4 }],
+          comment: "Une pour Léa"
+        }
+      }
+    });
+  });
+
   it.each([
     {
       customer: { firstName: "Camille", email: "invalide" },
