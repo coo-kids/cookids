@@ -647,3 +647,25 @@ products:
     unitLabel: 10 g
     minimumQuantity: 100
     quantityMultiple: 10
+
+  - id: biscuits-spritz-amandes
+    name: Spritz aux amandes
+    description: Des biscuits viennois avec des amandes
+    ingredients:
+      - label: Farine de blé bio
+        is_allergen: true
+      - label: Beurre doux
+        is_allergen: false
+      - label: Sucre glace
+        is_allergen: false
+      - label: Blanc d'oeuf plein air
+        is_allergen: false
+      - label: Sucre vanillé
+        is_allergen: false
+      - label: Sel
+        is_allergen: false
+    price: 0.40
+    image: /images/products/spritz-amandes.jpg
+    category: autres
+    unitLabel: 1 biscuit
+    minimumQuantity: 10
