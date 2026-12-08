@@ -665,7 +665,7 @@ products:
       - label: Sel
         is_allergen: false
     price: 0.40
-    image: /images/products/spritz-amandes.jpg
+    image: /images/products/spritz-amandes.jpeg
     category: autres
     unitLabel: 1 biscuit
     minimumQuantity: 10
