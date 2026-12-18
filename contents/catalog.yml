@@ -372,35 +372,35 @@ products:
     unitLabel: 1 cookie
     glutenFree: true
 
-  - id: cookie-courge
-    name: Cookie courge, chocolat
-    description: Cookie courge, chocolat
-    ingredients:
-      - label: Farine bio
-        is_allergen: true
-      - label: Courge butternut
-        is_allergen: false
-      - label: Chocolat noir
-        is_allergen: false
-      - label: Beurre de cacahuète
-        is_allergen: true
-      - label: Vergeoise
-        is_allergen: false
-      - label: Œuf plein air
-        is_allergen: true
-      - label: Graines de courge
-        is_allergen: true
-      - label: Sucre en poudre
-        is_allergen: false
-      - label: Epices pour pain d'épice
-        is_allergen: true
-      - label: Levure chimique
-        is_allergen: false
-    price: 1.00
-    image: /images/products/cookie-courge.jpg
-    category: cookies
-    unitLabel: 1 cookie
-    limitedStock: true
+  # - id: cookie-courge
+  #   name: Cookie courge, chocolat
+  #   description: Cookie courge, chocolat
+  #   ingredients:
+  #     - label: Farine bio
+  #       is_allergen: true
+  #     - label: Courge butternut
+  #       is_allergen: false
+  #     - label: Chocolat noir
+  #       is_allergen: false
+  #     - label: Beurre de cacahuète
+  #       is_allergen: true
+  #     - label: Vergeoise
+  #       is_allergen: false
+  #     - label: Œuf plein air
+  #       is_allergen: true
+  #     - label: Graines de courge
+  #       is_allergen: true
+  #     - label: Sucre en poudre
+  #       is_allergen: false
+  #     - label: Epices pour pain d'épice
+  #       is_allergen: true
+  #     - label: Levure chimique
+  #       is_allergen: false
+  #   price: 1.00
+  #   image: /images/products/cookie-courge.jpg
+  #   category: cookies
+  #   unitLabel: 1 cookie
+  #   limitedStock: true
 
   - id: cookie-amande-choco
     name: Cookie amande, chocolat
