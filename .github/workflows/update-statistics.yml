@@ -24,7 +24,7 @@ jobs:
             echo "Configurer le secret COOKIDS_STATS_TOKEN."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           token: ${{ secrets.COOKIDS_STATS_TOKEN }}
