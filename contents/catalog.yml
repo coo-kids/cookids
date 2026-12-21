@@ -452,29 +452,29 @@ products:
     unitLabel: 1 financier
     minimumQuantity: 10
 
-  - id: amaretti-pistache
-    name: Amaretti à la pistache
-    description: Amaretti à la pistache, avec un minimum de 10 pièces.
-    ingredients:
-      - label: Poudre d'amande
-        is_allergen: true
-      - label: Sucre en poudre
-        is_allergen: false
-      - label: Blanc d'oeuf plein air
-        is_allergen: false
-      - label: Pâte de pistache maison
-        is_allergen: true
-      - label: Sucre glace
-        is_allergen: false
-      - label: Pistache
-        is_allergen: true
-      - label: Sel
-        is_allergen: false
-    price: 0.60
-    image: /images/products/amaretti-pistache.jpg
-    category: autres
-    unitLabel: 1 amaretti
-    minimumQuantity: 10
+  # - id: amaretti-pistache
+  #   name: Amaretti à la pistache
+  #   description: Amaretti à la pistache, avec un minimum de 10 pièces.
+  #   ingredients:
+  #     - label: Poudre d'amande
+  #       is_allergen: true
+  #     - label: Sucre en poudre
+  #       is_allergen: false
+  #     - label: Blanc d'oeuf plein air
+  #       is_allergen: false
+  #     - label: Pâte de pistache maison
+  #       is_allergen: true
+  #     - label: Sucre glace
+  #       is_allergen: false
+  #     - label: Pistache
+  #       is_allergen: true
+  #     - label: Sel
+  #       is_allergen: false
+  #   price: 0.60
+  #   image: /images/products/amaretti-pistache.jpg
+  #   category: autres
+  #   unitLabel: 1 amaretti
+  #   minimumQuantity: 10
 
   # - id: biscuits-halloween
   #   name: Biscuits à la vanille Halloween
@@ -587,85 +587,85 @@ products:
     category: autres
     unitLabel: 1 pot
 
-  - id: amandes-chocolat-cannelle
-    name: Amandes au chocolat et à la cannelle
-    description: Amandes au chocolat et à la cannelle
-    ingredients:
-      - label: Amandes
-        is_allergen: true
-      - label: Chocolat noir
-        is_allergen: false
-      - label: Cacao en poudre
-        is_allergen: false
-      - label: Sucre
-        is_allergen: false
-      - label: Cannelle
-        is_allergen: false
-    price: 0.07
-    image: /images/products/amandes-chocolat.jpg
-    category: autres
-    unitLabel: 10 g
-    minimumQuantity: 100
-    quantityMultiple: 10
+  # - id: amandes-chocolat-cannelle
+  #   name: Amandes au chocolat et à la cannelle
+  #   description: Amandes au chocolat et à la cannelle
+  #   ingredients:
+  #     - label: Amandes
+  #       is_allergen: true
+  #     - label: Chocolat noir
+  #       is_allergen: false
+  #     - label: Cacao en poudre
+  #       is_allergen: false
+  #     - label: Sucre
+  #       is_allergen: false
+  #     - label: Cannelle
+  #       is_allergen: false
+  #   price: 0.07
+  #   image: /images/products/amandes-chocolat.jpg
+  #   category: autres
+  #   unitLabel: 10 g
+  #   minimumQuantity: 100
+  #   quantityMultiple: 10
 
-  - id: amandes-chocolat
-    name: Amandes au chocolat
-    description: Amandes au chocolat
-    ingredients:
-      - label: Amandes
-        is_allergen: true
-      - label: Chocolat noir
-        is_allergen: false
-      - label: Cacao en poudre
-        is_allergen: false
-      - label: Sucre
-        is_allergen: false
-    price: 0.07
-    image: /images/products/amandes-chocolat.jpg
-    category: autres
-    unitLabel: 10 g
-    minimumQuantity: 100
-    quantityMultiple: 10
+  # - id: amandes-chocolat
+  #   name: Amandes au chocolat
+  #   description: Amandes au chocolat
+  #   ingredients:
+  #     - label: Amandes
+  #       is_allergen: true
+  #     - label: Chocolat noir
+  #       is_allergen: false
+  #     - label: Cacao en poudre
+  #       is_allergen: false
+  #     - label: Sucre
+  #       is_allergen: false
+  #   price: 0.07
+  #   image: /images/products/amandes-chocolat.jpg
+  #   category: autres
+  #   unitLabel: 10 g
+  #   minimumQuantity: 100
+  #   quantityMultiple: 10
 
-  - id: noix-caramelises-chocolat
-    name: Noix caramélisés au chocolat et à la cannelle
-    description: Noix caramélisés au chocolat et à la cannelle
-    ingredients:
-      - label: Noix
-        is_allergen: true
-      - label: Chocolat noir
-        is_allergen: false
-      - label: Cacao en poudre
-        is_allergen: false
-      - label: Sucre
-        is_allergen: false
-      - label: Cannelle
-        is_allergen: false
-    price: 0.07
-    image: /images/products/noix-caramelises.jpg
-    category: autres
-    unitLabel: 10 g
-    minimumQuantity: 100
-    quantityMultiple: 10
+  # - id: noix-caramelises-chocolat
+  #   name: Noix caramélisés au chocolat et à la cannelle
+  #   description: Noix caramélisés au chocolat et à la cannelle
+  #   ingredients:
+  #     - label: Noix
+  #       is_allergen: true
+  #     - label: Chocolat noir
+  #       is_allergen: false
+  #     - label: Cacao en poudre
+  #       is_allergen: false
+  #     - label: Sucre
+  #       is_allergen: false
+  #     - label: Cannelle
+  #       is_allergen: false
+  #   price: 0.07
+  #   image: /images/products/noix-caramelises.jpg
+  #   category: autres
+  #   unitLabel: 10 g
+  #   minimumQuantity: 100
+  #   quantityMultiple: 10
 
-  - id: biscuits-spritz-amandes
-    name: Spritz aux amandes
-    description: Des biscuits viennois avec des amandes
-    ingredients:
-      - label: Farine de blé bio
-        is_allergen: true
-      - label: Beurre doux
-        is_allergen: false
-      - label: Sucre glace
-        is_allergen: false
-      - label: Blanc d'oeuf plein air
-        is_allergen: false
-      - label: Sucre vanillé
-        is_allergen: false
-      - label: Sel
-        is_allergen: false
-    price: 0.40
-    image: /images/products/spritz-amandes.jpeg
-    category: autres
-    unitLabel: 1 biscuit
-    minimumQuantity: 10
+  # - id: biscuits-spritz-amandes
+  #   name: Spritz aux amandes
+  #   description: Des biscuits viennois avec des amandes
+  #   ingredients:
+  #     - label: Farine de blé bio
+  #       is_allergen: true
+  #     - label: Beurre doux
+  #       is_allergen: false
+  #     - label: Sucre glace
+  #       is_allergen: false
+  #     - label: Blanc d'oeuf plein air
+  #       is_allergen: false
+  #     - label: Sucre vanillé
+  #       is_allergen: false
+  #     - label: Sel
+  #       is_allergen: false
+  #   price: 0.40
+  #   image: /images/products/spritz-amandes.jpeg
+  #   category: autres
+  #   unitLabel: 1 biscuit
+  #   minimumQuantity: 10
